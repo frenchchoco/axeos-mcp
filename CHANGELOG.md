@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-04
+
+### Changed
+
+- Home Assistant add-on schema: only `MINERS` is required. `AXEOS_MCP_HTTP_TOKEN`, `CKPOOL_URL`, and `CKPOOL_USER` are optional (`password?` / `str?`). Write and overclock flags stay a `0`/`1` list with default `0`, marked optional so the UI does not show a required asterisk.
+- Documented every option (required vs optional, what it does, how to set it, and why) in the README and the add-on DOCS.md. The HTTP token and ckpool fields were already optional in the server itself; the add-on schema and the docs now say so clearly.
+
 ## [0.1.2] - 2026-12-04
 
 ### Added

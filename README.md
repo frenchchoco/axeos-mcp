@@ -149,24 +149,33 @@ NerdQAxe++ firmware can require OTP on write endpoints. Set `AXEOS_MCP_TOTP` (or
 
 Tuning an ASIC can overheat or damage hardware. Stay inside the vendor lists unless you know why you are leaving them, watch VR and chip temperatures, and do not point this server at miners you do not own.
 
-## Configuration
+## Options / Configuration
 
-| Variable | Purpose |
-| --- | --- |
-| `MINERS` | Comma-separated `name@host`, `name@host:port`, or `name@http://host:port` |
-| `AXEOS_MCP_CONFIG` | JSON file with `miners` and optional `ckpool` (see examples) |
-| `AXEOS_MCP_TIMEOUT_MS` | HTTP timeout, milliseconds (default `8000`) |
-| `AXEOS_MCP_ALLOW_WRITE` | `1` to enable settings and restart |
-| `AXEOS_MCP_ALLOW_OVERCLOCK` | `1` to allow values outside device option lists |
-| `AXEOS_MCP_TOTP` / `AXEOS_MCP_OTP_SESSION` | NerdQAxe++ OTP headers for writes |
-| `CKPOOL_LOG_DIR` | Local ckpool logs root (`pool/pool.status`, `users/<address>`) |
-| `CKPOOL_URL` | HTTP base, e.g. `https://solo.ckpool.org` |
-| `CKPOOL_USER` | Default payout address for `get_ckpool_stats` |
-| `AXEOS_MCP_HTTP` | `1` to serve Streamable HTTP instead of stdio |
-| `AXEOS_MCP_HTTP_HOST` / `AXEOS_MCP_HTTP_PORT` | Bind address (default `127.0.0.1:8765`) |
-| `AXEOS_MCP_HTTP_TOKEN` | Optional bearer token. When set, `/mcp` requires `Authorization: Bearer <token>` |
+These are the options you will usually set, as environment variables (npm / Docker) or as fields in the [Home Assistant add-on](https://github.com/frenchchoco/hassio-addons).
 
-If both a config file and `MINERS` define the same miner name, the environment value wins.
+On the CLI, a fleet comes from **`MINERS` or `AXEOS_MCP_CONFIG`** (at least one of the two). In the Home Assistant add-on, **`MINERS` is the only required option**; everything else can stay at its default.
+
+| Option | Required or optional | What it does | How to set it | Why you'd want it |
+| --- | --- | --- | --- | --- |
+| `MINERS` | **Required** on the add-on. On the CLI, required unless you set `AXEOS_MCP_CONFIG` instead. | The list of miners the server should know about. Each entry is `name@host`, or `name@host:port`, or `name@http://host:port`. Official AxeOS (Bitaxe) and NerdQAxe++ are both supported; the firmware family is detected automatically when the server talks to the device. | Comma-separated list, for example `export MINERS=gamma@192.168.1.50,nerdqaxe@192.168.1.51`. In Claude Desktop or Cursor, put the same value in the server `env` block. In the add-on, it is the Miners field. | This is how the server finds your fleet. Without a list (or a config file on the CLI), read tools have no default miner to query. |
+| `AXEOS_MCP_HTTP_TOKEN` | Optional | When set, every request to Streamable HTTP `/mcp` must include `Authorization: Bearer <token>` (compared in constant time). `GET /health` stays unauthenticated and returns only status and version. If this is unset, `/mcp` stays open, which is the default for a localhost bind. | Generate a long random string (`openssl rand -hex 32` or a password manager). Export it as `AXEOS_MCP_HTTP_TOKEN`, and configure **the same string** as the bearer token in your MCP client. Do not commit it or paste it into a public issue. | Use it when HTTP is reachable beyond the local process — for example a Docker port mapping, or the Home Assistant add-on, which uses host networking on port 8765. It stops other devices on the LAN from calling miner tools, especially if you enable writes. Binding a non-loopback address without a token logs a startup warning. |
+| `AXEOS_MCP_ALLOW_WRITE` | Optional (default off / `0`) | Enables the write tools `set_miner_settings` and `restart_miner`. With the default `0`, the server is read-only: it can list miners and read status, but it will not change frequency, voltage, or fans, or reboot a device. | Set `AXEOS_MCP_ALLOW_WRITE=1` in the environment, or choose `1` in the add-on. Leave it unset or `0` unless you intend the LLM to change settings on a fleet you own. | Leave it off for monitoring. Turn it on only when you want a conversation agent to tune or restart a miner. Watch chip and VR temperatures when writes are enabled. |
+| `AXEOS_MCP_ALLOW_OVERCLOCK` | Optional (default off / `0`) | Even with writes enabled, frequency or voltage values outside the lists published by the device are rejected unless this is `1`. Hard safety bounds still apply either way (see [Safety](#safety)). | Leave unset or `0`. Set `AXEOS_MCP_ALLOW_OVERCLOCK=1` only if you knowingly want a value the firmware does not list as an option. | Keep this off unless you have a specific reason to step outside the vendor lists. Tuning outside those lists can overheat or damage an ASIC. |
+| `CKPOOL_URL` | Optional | HTTP base URL used by the `get_ckpool_stats` tool to read solo-pool stats. | For example `export CKPOOL_URL=https://solo.ckpool.org`, or the stats URL of a pool you run yourself. Leave unset if you do not need pool stats. | Set this when you solo-mine and want the LLM to read pool or user stats alongside miner status. |
+| `CKPOOL_USER` | Optional | Default payout address (or worker user) used by `get_ckpool_stats` when the tool call does not name one. | Your pool username or payout address, for example `export CKPOOL_USER=bc1qexampleaddress0000000000000000000000`. Leave unset if you will pass the user in the tool call, or if you are not using ckpool stats. | Saves you from repeating the address on every stats request. Use it together with `CKPOOL_URL` (or `CKPOOL_LOG_DIR` below). |
+
+### Other environment variables
+
+These are available on the CLI and in Docker. They are not shown as add-on options.
+
+| Variable | Required or optional | Purpose |
+| --- | --- | --- |
+| `AXEOS_MCP_CONFIG` | Optional (CLI alternative to `MINERS`) | JSON file with `miners` and optional `ckpool` (see [`examples/miners.example.json`](examples/miners.example.json)). If both the file and `MINERS` define the same miner name, the environment value wins. |
+| `AXEOS_MCP_TIMEOUT_MS` | Optional | HTTP timeout for miner and ckpool requests, in milliseconds (default `8000`). |
+| `AXEOS_MCP_TOTP` / `AXEOS_MCP_OTP_SESSION` | Optional | NerdQAxe++ OTP headers for write calls when OTP is enabled on the device. Do not paste TOTP codes into chat or commit them. |
+| `CKPOOL_LOG_DIR` | Optional | Local ckpool logs root (`pool/pool.status`, `users/<address>`), used by `get_ckpool_stats` instead of or as well as `CKPOOL_URL`. |
+| `AXEOS_MCP_HTTP` | Optional | `1` to serve Streamable HTTP instead of stdio (or pass `--http`). |
+| `AXEOS_MCP_HTTP_HOST` / `AXEOS_MCP_HTTP_PORT` | Optional | Bind address (default `127.0.0.1:8765` on the CLI; the Docker image binds `0.0.0.0:8765`). |
 
 ## Firmware differences
 
@@ -186,7 +195,7 @@ The process image listens on Streamable HTTP (`0.0.0.0:8765` inside the containe
 docker run --rm -p 8765:8765 \
   -e MINERS=gamma@192.168.1.50 \
   -e AXEOS_MCP_HTTP_TOKEN=change-me \
-  ghcr.io/frenchchoco/axeos-mcp:0.1.2
+  ghcr.io/frenchchoco/axeos-mcp:0.1.3
 ```
 
 To build locally instead:
