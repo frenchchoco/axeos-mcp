@@ -37,7 +37,7 @@ export class AxeosClient {
     this.totp = opts.totp;
     this.otpSession = opts.otpSession;
     this.fetchImpl = opts.fetchImpl ?? fetch;
-    this.userAgent = opts.userAgent ?? "axeos-mcp/0.1.0";
+    this.userAgent = opts.userAgent ?? "axeos-mcp/0.1.1";
   }
 
   get baseUrl(): string {

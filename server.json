@@ -1,0 +1,86 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.frenchchoco/axeos-mcp",
+  "title": "axeos-mcp",
+  "description": "Monitor and safely tune Bitaxe and NerdQAxe AxeOS miners, and read ckpool solo stats.",
+  "repository": {
+    "url": "https://github.com/frenchchoco/axeos-mcp",
+    "source": "github",
+    "id": "1483447138"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "axeos-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MINERS",
+          "description": "Comma-separated miner locators, such as gamma@miner.local. Optional if AXEOS_MCP_CONFIG is set.",
+          "isRequired": false,
+          "format": "string",
+          "placeholder": "gamma@miner.local,nerdqaxe@miner-2.local"
+        },
+        {
+          "name": "AXEOS_MCP_CONFIG",
+          "description": "Path to a JSON file with miners and optional ckpool settings.",
+          "isRequired": false,
+          "format": "filepath"
+        },
+        {
+          "name": "AXEOS_MCP_ALLOW_WRITE",
+          "description": "Set to 1 to enable settings and restart tools. Leave unset for read-only mode.",
+          "isRequired": false,
+          "format": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "AXEOS_MCP_ALLOW_OVERCLOCK",
+          "description": "Set to 1 to allow values outside the device frequency and voltage option lists. Hard bounds still apply.",
+          "isRequired": false,
+          "format": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "AXEOS_MCP_TOTP",
+          "description": "One-time password for NerdQAxe++ write endpoints when the device requires OTP.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "AXEOS_MCP_OTP_SESSION",
+          "description": "OTP session token for NerdQAxe++ write endpoints, as an alternative to AXEOS_MCP_TOTP.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "CKPOOL_LOG_DIR",
+          "description": "Local ckpool logs root containing pool/pool.status and users/<address>.",
+          "isRequired": false,
+          "format": "filepath"
+        },
+        {
+          "name": "CKPOOL_URL",
+          "description": "HTTP base URL for ckpool stats, for example https://solo.ckpool.org",
+          "isRequired": false,
+          "format": "string",
+          "placeholder": "https://solo.ckpool.org"
+        },
+        {
+          "name": "CKPOOL_USER",
+          "description": "Default payout address for get_ckpool_stats.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true,
+          "placeholder": "bc1qexampleaddress0000000000000000000000"
+        }
+      ]
+    }
+  ]
+}
