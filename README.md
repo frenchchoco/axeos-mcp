@@ -118,6 +118,37 @@ AXEOS_MCP_HTTP=1 AXEOS_MCP_HTTP_PORT=8765 MINERS=gamma@192.168.1.50 axeos-mcp
 
 Bind HTTP to `127.0.0.1` unless you have a clear reason not to. If you bind a non-loopback address, set `AXEOS_MCP_HTTP_TOKEN` and send `Authorization: Bearer <token>` on `/mcp`. Without a token, a startup warning is printed. `GET /health` stays unauthenticated and does not expose secrets.
 
+## Ask an LLM for your miner stats
+
+Two simple paths, depending on the client you already use.
+
+### MCP-capable clients (Claude Desktop, Cursor, and others)
+
+This is the most direct way: run `npx -y axeos-mcp` and add the short JSON snippet under [Claude Desktop](#claude-desktop) or [Cursor](#cursor) above (or attach the server over stdio / Streamable HTTP, as in [llama.cpp / Open WebUI](#llamacpp--open-webui)). Then ask any MCP-capable LLM for your miner stats.
+
+### Home Assistant with a local LLM (REST sensors, no MCP)
+
+If you use Home Assistant Assist and a local model (for example via llama.cpp) and you only need to *read* stats, you do not need this MCP server. Create built-in REST sensors that poll each miner's AxeOS API, expose them to Assist, and let the model read the states from its prompt.
+
+Add one block per miner to `configuration.yaml` (if you already have a `sensor:` key, append only the `- platform: rest` entries):
+
+```yaml
+sensor:
+  - platform: rest
+    name: Bitaxe 1 hashrate
+    resource: http://<miner-ip>/api/system/info
+    value_template: "{{ value_json.hashRate | round(1) }}"
+    unit_of_measurement: "GH/s"
+```
+
+Replace `<miner-ip>` with that miner's LAN address (for example `192.168.1.50`). Restart Home Assistant, then expose the `sensor.*_hashrate` entities to Assist (**Settings → Voice assistants**). You can also add them to a dashboard.
+
+If your conversation agent is **Extended OpenAI Conversation** (or another agent with tool / function calling), clear the **Functions** field (or set it to `[]`) and turn **Use tools** off. The model should read the entity states already included in the prompt. Many small local models and backends do not handle tool or function calling reliably; if tools stay enabled, the model may emit raw `<tool_call>` tags or fail with errors such as `Action sensor.update not found`. Reading states is enough for hashrate questions.
+
+On a small CPU-only instruct model, a reply that lists every miner typically comes back in around 10 seconds. Expose only the entities you actually ask about; a long exposed-entity list slows local models down.
+
+The [Home Assistant add-on](https://github.com/frenchchoco/hassio-addons) is a different path: it runs this server so Assist or a LAN MCP client can call miner tools (and, if you enable writes, carefully tune a device). See that repository's [DOCS.md](https://github.com/frenchchoco/hassio-addons/blob/main/axeos-mcp/DOCS.md) for the full Assist walkthrough.
+
 ## Tools
 
 | Tool | Access | What it does |
@@ -216,9 +247,11 @@ Then `GET http://127.0.0.1:8765/health` and point an MCP client at `http://127.0
 
 ### Home Assistant add-on
 
-An experimental Home Assistant add-on that runs this image lives in [frenchchoco/hassio-addons](https://github.com/frenchchoco/hassio-addons). It is for Home Assistant's MCP Client and MCP apps on your LAN; it does not create sensors (use a custom AxeOS integration for those).
+An experimental Home Assistant add-on that runs this image lives in [frenchchoco/hassio-addons](https://github.com/frenchchoco/hassio-addons). It is for Home Assistant's MCP Client and MCP apps on your LAN. It does not create sensors.
 
-The add-on [DOCS.md](https://github.com/frenchchoco/hassio-addons/blob/main/axeos-mcp/DOCS.md) walks through installing the add-on and connecting a conversation agent — either Home Assistant's **Model Context Protocol Client**, or **Extended OpenAI Conversation** pointed at any OpenAI-compatible endpoint (local or cloud).
+If you only want Assist to read hashrate, the built-in REST sensors described in [Home Assistant with a local LLM](#home-assistant-with-a-local-llm-rest-sensors-no-mcp) are enough. For richer dashboards and automations, you can also use a custom AxeOS integration.
+
+The add-on [DOCS.md](https://github.com/frenchchoco/hassio-addons/blob/main/axeos-mcp/DOCS.md) walks through installing the add-on and connecting a conversation agent.
 
 ### Multi-arch build and GHCR publish
 
