@@ -180,7 +180,16 @@ Details, unit caveats, and the exact upstream documents are in [docs/api-notes.m
 
 ## Docker
 
-The process image listens on Streamable HTTP (`0.0.0.0:8765` inside the container). The npm CLI default is unchanged (`127.0.0.1`). No image has been published to GHCR yet.
+The process image listens on Streamable HTTP (`0.0.0.0:8765` inside the container). The npm CLI default is unchanged (`127.0.0.1`). A multi-arch (`linux/amd64`, `linux/arm64`) image is published at `ghcr.io/frenchchoco/axeos-mcp`:
+
+```bash
+docker run --rm -p 8765:8765 \
+  -e MINERS=gamma@192.168.1.50 \
+  -e AXEOS_MCP_HTTP_TOKEN=change-me \
+  ghcr.io/frenchchoco/axeos-mcp:0.1.2
+```
+
+To build locally instead:
 
 ```bash
 # local single-arch build
@@ -194,23 +203,16 @@ docker run --rm -p 8765:8765 \
 
 Then `GET http://127.0.0.1:8765/health` and point an MCP client at `http://127.0.0.1:8765/mcp` with the bearer token.
 
-### Multi-arch build and (later) GHCR publish
+### Home Assistant add-on
 
-A GitHub Actions workflow draft that builds `linux/amd64` and `linux/arm64` and pushes to `ghcr.io/frenchchoco/axeos-mcp` is kept outside `.github/` until the GitHub token used to push this repository has the `workflow` scope. Copy that draft to `.github/workflows/ghcr.yml` only when the scope is in place. Do not put registry passwords in the workflow; Actions should use `GITHUB_TOKEN`.
+An experimental Home Assistant add-on that runs this image lives in [frenchchoco/hassio-addons](https://github.com/frenchchoco/hassio-addons). It is for Home Assistant's MCP Client and MCP apps on your LAN; it does not create sensors (use a HACS AxeOS integration for those).
 
-Manual buildx (replace the tag when a release is cut; do not run the push until there is an explicit go):
+### Multi-arch build and GHCR publish
+
+Tags matching `v*` trigger [`.github/workflows/ghcr.yml`](.github/workflows/ghcr.yml), which builds `linux/amd64` and `linux/arm64` and pushes `ghcr.io/frenchchoco/axeos-mcp:<version>` and `:latest` with `GITHUB_TOKEN`. To build both architectures by hand:
 
 ```bash
-docker buildx create --use --name axeos-mcp-builder 2>/dev/null || docker buildx use axeos-mcp-builder
-
-# build both architectures, load is not used for multi-arch; this only verifies the build:
-docker buildx build --platform linux/amd64,linux/arm64 -t axeos-mcp:local --load=false .
-
-# after a go, publish a public image (first push is private on GHCR — set visibility to public):
-# docker buildx build --platform linux/amd64,linux/arm64 \
-#   -t ghcr.io/frenchchoco/axeos-mcp:0.1.2 \
-#   -t ghcr.io/frenchchoco/axeos-mcp:latest \
-#   --push .
+docker buildx build --platform linux/amd64,linux/arm64 -t axeos-mcp:local .
 ```
 
 ## Development
