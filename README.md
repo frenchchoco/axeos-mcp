@@ -214,7 +214,9 @@ Then `GET http://127.0.0.1:8765/health` and point an MCP client at `http://127.0
 
 ### Home Assistant add-on
 
-An experimental Home Assistant add-on that runs this image lives in [frenchchoco/hassio-addons](https://github.com/frenchchoco/hassio-addons). It is for Home Assistant's MCP Client and MCP apps on your LAN; it does not create sensors (use a HACS AxeOS integration for those).
+An experimental Home Assistant add-on that runs this image lives in [frenchchoco/hassio-addons](https://github.com/frenchchoco/hassio-addons). It is for Home Assistant's MCP Client and MCP apps on your LAN; it does not create sensors (use a custom AxeOS integration for those).
+
+The add-on [DOCS.md](https://github.com/frenchchoco/hassio-addons/blob/main/axeos-mcp/DOCS.md) walks through installing the add-on and connecting a conversation agent — either Home Assistant's **Model Context Protocol Client**, or **Extended OpenAI Conversation** pointed at any OpenAI-compatible endpoint (local or cloud).
 
 ### Multi-arch build and GHCR publish
 
