@@ -143,3 +143,17 @@ describe("HTTP /health and /mcp auth", () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe("version source", () => {
+  it("keeps SERVER_VERSION in sync with package.json and server.json", async () => {
+    const { readFileSync } = await import("node:fs");
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+    const reg = JSON.parse(readFileSync(new URL("../server.json", import.meta.url), "utf8")) as {
+      version: string;
+      packages: { version: string }[];
+    };
+    expect(SERVER_VERSION).toBe(pkg.version);
+    expect(reg.version).toBe(pkg.version);
+    expect(reg.packages[0].version).toBe(pkg.version);
+  });
+});

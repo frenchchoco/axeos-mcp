@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-04
+
 ### Added
 
 - Optional Streamable HTTP bearer auth via `AXEOS_MCP_HTTP_TOKEN`. When set, `/mcp` requires `Authorization: Bearer <token>` (constant-time compare). Default unauthenticated `/mcp` is unchanged when the variable is unset.

@@ -20,7 +20,7 @@ import {
 import { getCkpoolStats } from "./tools/ckpool.js";
 
 export const SERVER_NAME = "axeos-mcp";
-export const SERVER_VERSION = "0.1.1";
+export const SERVER_VERSION = "0.1.2";
 
 const minerArg = z
   .string()
