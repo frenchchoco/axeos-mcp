@@ -4,6 +4,7 @@
 [![npm](https://img.shields.io/npm/v/axeos-mcp.svg)](https://www.npmjs.com/package/axeos-mcp)
 [![Node](https://img.shields.io/node/v/axeos-mcp.svg)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![axeos-mcp MCP server](https://glama.ai/mcp/servers/frenchchoco/axeos-mcp/badges/score.svg)](https://glama.ai/mcp/servers/frenchchoco/axeos-mcp)
 
 MCP server that lets any MCP-capable LLM — Claude Desktop, Cursor, or a local llama.cpp / Open WebUI stack — **monitor and carefully tune** [AxeOS](https://github.com/bitaxeorg/ESP-Miner) Bitcoin miners (the Bitaxe family and [NerdQAxe++](https://github.com/shufps/ESP-Miner-NerdQAxePlus), which runs an AxeOS fork) and **read ckpool solo-pool stats**.
 
@@ -17,6 +18,13 @@ Write tools are **off by default**. Nothing changes frequency, voltage, fans, or
 - ASIC frequency / voltage option lists, used as a safety check before tuning
 - ckpool pool and user stats from a local logs directory or an HTTP base URL
 - stdio transport (default) and optional Streamable HTTP
+
+
+## Try it on Glama
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/frenchchoco/axeos-mcp).
+You can browse its tools, check its quality score, and test it online with
+[MCP Inspector](https://glama.ai/mcp/inspector).
 
 ## Requirements
 
