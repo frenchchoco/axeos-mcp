@@ -10,6 +10,7 @@ import {
   formatToolError,
   getFleetSummary,
   getMinerAsic,
+  getMinerSettings,
   getMinerStatistics,
   getMinerStatus,
   listMiners,
@@ -106,6 +107,22 @@ export function createServer(deps: RuntimeDeps): McpServer {
     async ({ miner }) => {
       try {
         return jsonResult(await getMinerAsic(deps, miner));
+      } catch (err) {
+        return errorResult(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    "get_miner_settings",
+    {
+      description:
+        "Read the live user-adjustable settings from one miner via GET /api/system/info: frequency, core voltage (configured target and measured), fan speed and auto-fan, manual fan speed, temperature target, screen invert/flip, rotation, overheat mode, overclock, ASIC model, stats interval, hostname, and stratum endpoints. Use this to see the current config before or after set_miner_settings. Does not change the device. Option lists remain on get_miner_asic; telemetry remains on get_miner_status.",
+      inputSchema: z.object({ miner: minerArg }),
+    },
+    async ({ miner }) => {
+      try {
+        return jsonResult(await getMinerSettings(deps, miner));
       } catch (err) {
         return errorResult(err);
       }

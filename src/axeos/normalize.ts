@@ -1,4 +1,4 @@
-import type { AsicEnvelope, FirmwareFamily, MinerStatus, MinerTarget } from "../types.js";
+import type { AsicEnvelope, FirmwareFamily, MinerSettings, MinerStatus, MinerTarget } from "../types.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -120,6 +120,64 @@ export function normalizeStatus(target: MinerTarget, raw: unknown, probed?: Firm
     stratumUser: asString(pick(raw, "stratumUser")),
     poolDifficulty: asNumber(pick(raw, "poolDifficulty", "asicDifficulty")),
     miningPaused: asBoolean(pick(raw, "miningPaused")),
+  };
+}
+
+export function normalizeSettings(target: MinerTarget, raw: unknown, probed?: FirmwareFamily): MinerSettings {
+  if (!isRecord(raw)) {
+    return {
+      name: target.name,
+      host: target.host,
+      family: probed ?? "unknown",
+      online: false,
+      source: "/api/system/info",
+      error: "Miner returned a non-object payload",
+    };
+  }
+
+  return {
+    name: target.name,
+    host: target.host,
+    family: detectFamily(raw, probed),
+    online: true,
+    source: "/api/system/info",
+    deviceModel: asString(pick(raw, "deviceModel", "DeviceModel")),
+    asicModel: asString(pick(raw, "ASICModel", "asicModel")),
+    firmwareVersion: asString(pick(raw, "version")),
+    axeOSVersion: asString(pick(raw, "axeOSVersion")),
+    frequencyMhz: asNumber(pick(raw, "frequency")),
+    actualFrequencyMhz: asNumber(pick(raw, "actualFrequency")),
+    coreVoltageMv: asNumber(pick(raw, "coreVoltage")),
+    coreVoltageActualMv: normalizeMillivolts(pick(raw, "coreVoltageActual")),
+    nominalVoltageMv: normalizeMillivolts(pick(raw, "nominalVoltage")),
+    fanspeedPercent: asNumber(pick(raw, "fanspeed", "fanSpeed")),
+    manualFanSpeedPercent: asNumber(pick(raw, "manualFanSpeed")),
+    autofanspeed: asBoolean(pick(raw, "autofanspeed")),
+    minFanSpeedPercent: asNumber(pick(raw, "minFanSpeed")),
+    temptargetC: asNumber(pick(raw, "temptarget", "tempTarget")),
+    overheatMode: asNumber(pick(raw, "overheat_mode", "overheatMode")),
+    overclockEnabled: asBoolean(pick(raw, "overclockEnabled")),
+    invertScreen: asBoolean(pick(raw, "invertscreen", "invertScreen")),
+    flipScreen: asBoolean(pick(raw, "flipscreen", "flipScreen")),
+    rotation: asNumber(pick(raw, "rotation")),
+    display: asString(pick(raw, "display")),
+    displayTimeoutMinutes: asNumber(pick(raw, "displayTimeout")),
+    statsFrequencySeconds: asNumber(pick(raw, "statsFrequency")),
+    maxPowerW: asNumber(pick(raw, "maxPower")),
+    hostname: asString(pick(raw, "hostname")),
+    ssid: asString(pick(raw, "ssid")),
+    apEnabled: asBoolean(pick(raw, "apEnabled")),
+    useNtp: asBoolean(pick(raw, "useNTP", "useNtp")),
+    stratumUrl: asString(pick(raw, "stratumURL", "stratumUrl")),
+    stratumUser: asString(pick(raw, "stratumUser")),
+    stratumPort: asNumber(pick(raw, "stratumPort")),
+    stratumProtocol: asString(pick(raw, "stratumProtocol")),
+    useFallbackStratum: asBoolean(pick(raw, "useFallbackStratum")),
+    fallbackStratumUrl: asString(pick(raw, "fallbackStratumURL", "fallbackStratumUrl")),
+    fallbackStratumUser: asString(pick(raw, "fallbackStratumUser")),
+    fallbackStratumPort: asNumber(pick(raw, "fallbackStratumPort")),
+    useCustomWww: asBoolean(pick(raw, "useCustomWWW", "useCustomWww")),
+    otaButtonRequired: asBoolean(pick(raw, "otaButtonRequired")),
   };
 }
 
