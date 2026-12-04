@@ -189,6 +189,7 @@ export function loadConfig(env: NodeJS.Dict<string> = process.env): AppConfig {
       enabled: envFlag(env.AXEOS_MCP_HTTP),
       host: env.AXEOS_MCP_HTTP_HOST?.trim() || "127.0.0.1",
       port: envNumber(env.AXEOS_MCP_HTTP_PORT, 8765),
+      token: env.AXEOS_MCP_HTTP_TOKEN?.trim() || undefined,
     },
     bounds: boundsFromEnv(env, DEFAULT_BOUNDS),
   };

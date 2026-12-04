@@ -17,7 +17,7 @@ Write tools are **off by default**. Nothing changes frequency, voltage, fans, or
 - Historical telemetry where the firmware actually exposes it
 - ASIC frequency / voltage option lists, used as a safety check before tuning
 - ckpool pool and user stats from a local logs directory or an HTTP base URL
-- stdio transport (default) and optional Streamable HTTP
+- stdio transport (default) and optional Streamable HTTP (`GET /health`, optional bearer token on `/mcp`)
 
 
 ## Try it on Glama
@@ -112,9 +112,10 @@ Both can attach an MCP server over stdio (the default) or Streamable HTTP:
 # HTTP:
 AXEOS_MCP_HTTP=1 AXEOS_MCP_HTTP_PORT=8765 MINERS=gamma@192.168.1.50 axeos-mcp
 # then use http://127.0.0.1:8765/mcp
+# liveness: GET http://127.0.0.1:8765/health  (no auth)
 ```
 
-Bind HTTP to `127.0.0.1` unless you have a clear reason not to. This process is not an authenticated API gateway.
+Bind HTTP to `127.0.0.1` unless you have a clear reason not to. If you bind a non-loopback address, set `AXEOS_MCP_HTTP_TOKEN` and send `Authorization: Bearer <token>` on `/mcp`. Without a token, a startup warning is printed. `GET /health` stays unauthenticated and does not expose secrets.
 
 ## Tools
 
@@ -163,6 +164,7 @@ Tuning an ASIC can overheat or damage hardware. Stay inside the vendor lists unl
 | `CKPOOL_USER` | Default payout address for `get_ckpool_stats` |
 | `AXEOS_MCP_HTTP` | `1` to serve Streamable HTTP instead of stdio |
 | `AXEOS_MCP_HTTP_HOST` / `AXEOS_MCP_HTTP_PORT` | Bind address (default `127.0.0.1:8765`) |
+| `AXEOS_MCP_HTTP_TOKEN` | Optional bearer token. When set, `/mcp` requires `Authorization: Bearer <token>` |
 
 If both a config file and `MINERS` define the same miner name, the environment value wins.
 
@@ -175,6 +177,41 @@ Official AxeOS and NerdQAxe++ share `/api/system/info`, `PATCH /api/system`, and
 - Upstream NerdQAxe++ is in feature freeze; new firmware work is aimed at **nerd-os-rs**.
 
 Details, unit caveats, and the exact upstream documents are in [docs/api-notes.md](docs/api-notes.md).
+
+## Docker
+
+The process image listens on Streamable HTTP (`0.0.0.0:8765` inside the container). The npm CLI default is unchanged (`127.0.0.1`). No image has been published to GHCR yet.
+
+```bash
+# local single-arch build
+docker build -t axeos-mcp:local .
+
+docker run --rm -p 8765:8765 \
+  -e MINERS=gamma@192.168.1.50 \
+  -e AXEOS_MCP_HTTP_TOKEN=change-me \
+  axeos-mcp:local
+```
+
+Then `GET http://127.0.0.1:8765/health` and point an MCP client at `http://127.0.0.1:8765/mcp` with the bearer token.
+
+### Multi-arch build and (later) GHCR publish
+
+A GitHub Actions workflow draft that builds `linux/amd64` and `linux/arm64` and pushes to `ghcr.io/frenchchoco/axeos-mcp` is kept outside `.github/` until the GitHub token used to push this repository has the `workflow` scope. Copy that draft to `.github/workflows/ghcr.yml` only when the scope is in place. Do not put registry passwords in the workflow; Actions should use `GITHUB_TOKEN`.
+
+Manual buildx (replace the tag when a release is cut; do not run the push until there is an explicit go):
+
+```bash
+docker buildx create --use --name axeos-mcp-builder 2>/dev/null || docker buildx use axeos-mcp-builder
+
+# build both architectures, load is not used for multi-arch; this only verifies the build:
+docker buildx build --platform linux/amd64,linux/arm64 -t axeos-mcp:local --load=false .
+
+# after a go, publish a public image (first push is private on GHCR — set visibility to public):
+# docker buildx build --platform linux/amd64,linux/arm64 \
+#   -t ghcr.io/frenchchoco/axeos-mcp:0.1.2 \
+#   -t ghcr.io/frenchchoco/axeos-mcp:latest \
+#   --push .
+```
 
 ## Development
 

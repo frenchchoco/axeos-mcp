@@ -25,6 +25,7 @@ Environment:
   AXEOS_MCP_HTTP         Set to 1 to start Streamable HTTP instead of stdio
   AXEOS_MCP_HTTP_HOST    Bind address (default 127.0.0.1)
   AXEOS_MCP_HTTP_PORT    Bind port (default 8765)
+  AXEOS_MCP_HTTP_TOKEN   Optional bearer token required on /mcp when set
   AXEOS_MCP_TIMEOUT_MS   HTTP timeout in milliseconds (default 8000)
 `;
   process.stderr.write(text);

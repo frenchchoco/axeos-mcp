@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Optional Streamable HTTP bearer auth via `AXEOS_MCP_HTTP_TOKEN`. When set, `/mcp` requires `Authorization: Bearer <token>` (constant-time compare). Default unauthenticated `/mcp` is unchanged when the variable is unset.
+- `GET /health` returns `{"status":"ok","version":"..."}` with no authentication.
+- A startup warning when HTTP binds a non-loopback address without a token.
+- Multi-stage `Dockerfile` (Node 22 Alpine, non-root, HTTP on `0.0.0.0:8765`, `HEALTHCHECK`) and `.dockerignore`. The GHCR publish workflow is stored outside `.github` until the push token has the `workflow` scope.
 - Glama listing badge and a short "Try it on Glama" README section.
 
 ## [0.1.1] - 2026-12-04

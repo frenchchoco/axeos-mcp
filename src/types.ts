@@ -34,6 +34,8 @@ export interface AppConfig {
     enabled: boolean;
     host: string;
     port: number;
+    /** Optional bearer token for Streamable HTTP. Unset keeps /mcp unauthenticated. */
+    token?: string;
   };
   bounds: SafetyBounds;
 }

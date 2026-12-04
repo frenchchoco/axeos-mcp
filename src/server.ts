@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
-import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { randomUUID, timingSafeEqual } from "node:crypto";
+import { createServer as createHttpServer, type IncomingMessage, type ServerResponse, type Server as HttpServer } from "node:http";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -213,6 +213,54 @@ export async function startStdio(config: AppConfig): Promise<void> {
   );
 }
 
+function jsonResponse(
+  res: ServerResponse,
+  status: number,
+  body: unknown,
+  extraHeaders?: Record<string, string>,
+): void {
+  res.writeHead(status, { "Content-Type": "application/json", ...extraHeaders });
+  res.end(JSON.stringify(body));
+}
+
+export function isLoopbackHost(host: string): boolean {
+  const h = host.trim().toLowerCase();
+  if (h === "localhost" || h === "127.0.0.1" || h === "::1" || h === "::ffff:127.0.0.1") return true;
+  if (h === "0:0:0:0:0:0:0:1") return true;
+  if (/^127(?:\.\d{1,3}){3}$/.test(h)) return true;
+  return false;
+}
+
+export function unauthorizedBindWarning(host: string, token: string | undefined): string | undefined {
+  if (token || isLoopbackHost(host)) return undefined;
+  return (
+    `Warning: HTTP is bound to ${host} without AXEOS_MCP_HTTP_TOKEN. ` +
+    "This process is not an authenticated API gateway. Set a bearer token or bind 127.0.0.1."
+  );
+}
+
+export function bearerMatches(header: string | string[] | undefined, expected: string): boolean {
+  const raw = Array.isArray(header) ? header[0] : header;
+  if (!raw) return false;
+  const match = raw.match(/^Bearer\s+(\S+)/i);
+  if (!match) return false;
+  const provided = match[1];
+  const a = Buffer.from(provided, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) {
+    timingSafeEqual(b, b);
+    return false;
+  }
+  return timingSafeEqual(a, b);
+}
+
+function authorizeMcp(req: IncomingMessage, res: ServerResponse, token: string | undefined): boolean {
+  if (!token) return true;
+  if (bearerMatches(req.headers.authorization, token)) return true;
+  jsonResponse(res, 401, { error: "Unauthorized" }, { "WWW-Authenticate": "Bearer" });
+  return false;
+}
+
 function readJsonBody(req: IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
@@ -233,14 +281,32 @@ function readJsonBody(req: IncomingMessage): Promise<unknown> {
   });
 }
 
-export async function startHttp(config: AppConfig): Promise<void> {
+export function createMcpHttpServer(config: AppConfig): HttpServer {
   const transports = new Map<string, StreamableHTTPServerTransport>();
 
-  const httpServer = createHttpServer(async (req: IncomingMessage, res: ServerResponse) => {
+  return createHttpServer(async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+
+    if (url.pathname === "/health") {
+      if (req.method !== "GET" && req.method !== "HEAD") {
+        jsonResponse(res, 405, { error: "Method not allowed" }, { Allow: "GET, HEAD" });
+        return;
+      }
+      if (req.method === "HEAD") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end();
+        return;
+      }
+      jsonResponse(res, 200, { status: "ok", version: SERVER_VERSION });
+      return;
+    }
+
     if (url.pathname !== "/mcp") {
-      res.writeHead(404, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ error: "Not found. MCP is at POST/GET/DELETE /mcp" }));
+      jsonResponse(res, 404, { error: "Not found. MCP is at POST/GET/DELETE /mcp" });
+      return;
+    }
+
+    if (!authorizeMcp(req, res, config.http.token)) {
       return;
     }
 
@@ -256,8 +322,9 @@ export async function startHttp(config: AppConfig): Promise<void> {
         }
 
         if (!isInitializeRequest(body)) {
-          res.writeHead(400, { "Content-Type": "application/json" });
-          res.end(JSON.stringify({ error: "Missing or unknown MCP session. Send an initialize request first." }));
+          jsonResponse(res, 400, {
+            error: "Missing or unknown MCP session. Send an initialize request first.",
+          });
           return;
         }
 
@@ -281,31 +348,40 @@ export async function startHttp(config: AppConfig): Promise<void> {
         const sessionId = req.headers["mcp-session-id"];
         const transport = typeof sessionId === "string" ? transports.get(sessionId) : undefined;
         if (!transport) {
-          res.writeHead(400, { "Content-Type": "application/json" });
-          res.end(JSON.stringify({ error: "Missing or unknown MCP session" }));
+          jsonResponse(res, 400, { error: "Missing or unknown MCP session" });
           return;
         }
         await transport.handleRequest(req, res);
         return;
       }
 
-      res.writeHead(405, { "Content-Type": "application/json", Allow: "GET, POST, DELETE" });
-      res.end(JSON.stringify({ error: "Method not allowed" }));
+      jsonResponse(res, 405, { error: "Method not allowed" }, { Allow: "GET, POST, DELETE" });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       if (!res.headersSent) {
-        res.writeHead(500, { "Content-Type": "application/json" });
+        jsonResponse(res, 500, { error: message });
+        return;
       }
       res.end(JSON.stringify({ error: message }));
     }
   });
+}
+
+export async function startHttp(config: AppConfig): Promise<HttpServer> {
+  const httpServer = createMcpHttpServer(config);
+  const warning = unauthorizedBindWarning(config.http.host, config.http.token);
+  if (warning) {
+    console.error(warning);
+  }
 
   await new Promise<void>((resolve, reject) => {
     httpServer.once("error", reject);
     httpServer.listen(config.http.port, config.http.host, () => resolve());
   });
 
+  const authNote = config.http.token ? ", bearer auth enabled" : "";
   console.error(
-    `${SERVER_NAME} v${SERVER_VERSION} on http://${config.http.host}:${config.http.port}/mcp (writes ${config.allowWrite ? "ENABLED" : "disabled"})`,
+    `${SERVER_NAME} v${SERVER_VERSION} on http://${config.http.host}:${config.http.port}/mcp (writes ${config.allowWrite ? "ENABLED" : "disabled"}${authNote})`,
   );
+  return httpServer;
 }
