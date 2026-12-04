@@ -1,0 +1,27 @@
+{
+  "hashrate1m": "3.7T",
+  "hashrate5m": "3.88T",
+  "hashrate1hr": "4.01T",
+  "hashrate1d": "3.97T",
+  "hashrate7d": "2.67T",
+  "lastshare": 1732006226,
+  "workers": 1,
+  "shares": 632592715,
+  "bestshare": 2921653605.24227,
+  "bestever": 2921653605,
+  "authorised": 1731297741,
+  "worker": [
+    {
+      "workername": "bc1qexampleaddress0000000000000000000000.gamma",
+      "hashrate1m": "3.7T",
+      "hashrate5m": "3.88T",
+      "hashrate1hr": "4.01T",
+      "hashrate1d": "3.97T",
+      "hashrate7d": "2.67T",
+      "lastshare": 1732006226,
+      "shares": 632592715,
+      "bestshare": 2921653605.24227,
+      "bestever": 2921653605
+    }
+  ]
+}

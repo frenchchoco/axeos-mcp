@@ -1,0 +1,10 @@
+{
+  "ASICModel": "BM1370",
+  "deviceModel": "Gamma",
+  "swarmColor": "purple",
+  "asicCount": 1,
+  "defaultFrequency": 490,
+  "frequencyOptions": [400, 450, 490, 525, 550, 575, 600],
+  "defaultVoltage": 1150,
+  "voltageOptions": [1000, 1050, 1100, 1150, 1200, 1250]
+}

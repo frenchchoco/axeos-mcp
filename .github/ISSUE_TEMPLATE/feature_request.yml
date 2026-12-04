@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest an enhancement
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How should it work? Prefer real AxeOS / NerdQAxe++ / ckpool endpoints over invented APIs.
+    validations:
+      required: true
+  - type: dropdown
+    id: firmware
+    attributes:
+      label: Firmware or service this would target
+      multiple: true
+      options:
+        - Official AxeOS / ESP-Miner
+        - NerdQAxe++
+        - ckpool
+        - MCP host integration (Claude, Cursor, Open WebUI, llama.cpp)

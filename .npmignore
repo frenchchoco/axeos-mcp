@@ -1,0 +1,11 @@
+src/
+test/
+coverage/
+.git/
+.github/
+docs/
+eslint.config.js
+tsconfig.json
+vitest.config.ts
+.env
+.env.*

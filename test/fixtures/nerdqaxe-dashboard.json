@@ -1,0 +1,12 @@
+{
+  "performance": {
+    "hashRate": 2100.5,
+    "hashRate1m": 2098,
+    "bestDiff": 5555555,
+    "sharesAccepted": 8000
+  },
+  "history": {
+    "timestamps": [1764836400000, 1764836460000],
+    "hashRate": [2090, 2100.5]
+  }
+}

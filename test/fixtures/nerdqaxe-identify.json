@@ -1,0 +1,8 @@
+{
+  "deviceModel": "NerdQAxe+",
+  "defaultTheme": "default",
+  "otp": false,
+  "apActive": false,
+  "coreDumpDownload": false,
+  "can": { "enabled": false }
+}

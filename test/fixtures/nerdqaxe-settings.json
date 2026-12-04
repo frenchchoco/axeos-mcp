@@ -1,0 +1,11 @@
+{
+  "asicModel": "BM1370",
+  "deviceModel": "NerdQAxe+",
+  "version": "1.2.3",
+  "frequency": 525,
+  "coreVoltage": 1150,
+  "defaultFrequency": 490,
+  "defaultCoreVoltage": 1150,
+  "frequencyOptions": [400, 450, 490, 525, 550, 575, 600],
+  "voltageOptions": [1000, 1050, 1100, 1150, 1200, 1250]
+}

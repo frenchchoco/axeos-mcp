@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a problem with axeos-mcp
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug. Please do not include real wallet addresses, TOTP codes, or other secrets.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: axeos-mcp version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: firmware
+    attributes:
+      label: Miner firmware
+      multiple: true
+      options:
+        - Official AxeOS / ESP-Miner (Bitaxe)
+        - NerdQAxe++ (ESP-Miner-NerdQAxePlus)
+        - ckpool only
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: firmware-version
+    attributes:
+      label: Firmware version (if known)
+      placeholder: e.g. ESP-Miner 2.15.0
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Use placeholder IPs such as 192.168.1.50. Do not paste secrets.
+    validations:
+      required: true

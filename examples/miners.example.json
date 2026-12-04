@@ -1,0 +1,19 @@
+{
+  "miners": [
+    {
+      "name": "gamma",
+      "host": "192.168.1.50"
+    },
+    {
+      "name": "nerdqaxe",
+      "host": "192.168.1.51",
+      "port": 80,
+      "protocol": "http"
+    }
+  ],
+  "ckpool": {
+    "logDir": "/var/log/ckpool",
+    "url": "https://solo.ckpool.org",
+    "user": "bc1qexampleaddress0000000000000000000000"
+  }
+}

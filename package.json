@@ -1,0 +1,65 @@
+{
+  "name": "axeos-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for monitoring and safely tuning AxeOS Bitcoin miners (Bitaxe, NerdQAxe++) and reading ckpool solo-pool stats.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "axeos-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "examples",
+    "docs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "node --import tsx src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run lint && npm test && npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "modelcontextprotocol",
+    "axeos",
+    "bitaxe",
+    "nerdqaxe",
+    "ckpool",
+    "bitcoin",
+    "mining"
+  ],
+  "author": "frenchchoco",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/frenchchoco/axeos-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/frenchchoco/axeos-mcp/issues"
+  },
+  "homepage": "https://github.com/frenchchoco/axeos-mcp#readme",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^20.19.25",
+    "eslint": "^9.39.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vitest": "^3.2.4"
+  }
+}

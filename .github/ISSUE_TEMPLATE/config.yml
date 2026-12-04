@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Official ESP-Miner / AxeOS
+    url: https://github.com/bitaxeorg/ESP-Miner
+    about: Bitaxe firmware and AxeOS HTTP API
+  - name: NerdQAxe++ firmware
+    url: https://github.com/shufps/ESP-Miner-NerdQAxePlus
+    about: AxeOS fork used by NerdQAxe++ (legacy v1 plus /api/v2)
