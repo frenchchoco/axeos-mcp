@@ -1,6 +1,6 @@
 {
   "name": "axeos-mcp",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "mcpName": "io.github.frenchchoco/axeos-mcp",
   "description": "MCP server for monitoring and safely tuning AxeOS Bitcoin miners (Bitaxe, NerdQAxe++) and reading ckpool solo-pool stats.",
   "type": "module",

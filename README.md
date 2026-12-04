@@ -197,7 +197,7 @@ The process image listens on Streamable HTTP (`0.0.0.0:8765` inside the containe
 docker run --rm -p 8765:8765 \
   -e MINERS=gamma@192.168.1.50 \
   -e AXEOS_MCP_HTTP_TOKEN=change-me \
-  ghcr.io/frenchchoco/axeos-mcp:0.1.3
+  ghcr.io/frenchchoco/axeos-mcp:0.1.4
 ```
 
 To build locally instead:
