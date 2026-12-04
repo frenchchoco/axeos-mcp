@@ -19,6 +19,7 @@ describe("createServer", () => {
           "get_ckpool_stats",
           "get_fleet_summary",
           "get_miner_asic",
+          "get_miner_settings",
           "get_miner_statistics",
           "get_miner_status",
           "list_miners",

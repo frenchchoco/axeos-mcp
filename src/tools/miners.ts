@@ -1,8 +1,8 @@
 import { AxeosClient, AxeosHttpError } from "../axeos/client.js";
-import { detectFamily, isRecord, normalizeAsic, normalizeStatus, summarizeFleet } from "../axeos/normalize.js";
+import { detectFamily, isRecord, normalizeAsic, normalizeSettings, normalizeStatus, summarizeFleet } from "../axeos/normalize.js";
 import { resolveMiner, type ConfigError } from "../config.js";
 import { assertWriteEnabled, toAxeosPatch, toNerdQAxeV2Patch, validateSettings, type SettingChange } from "../safety.js";
-import type { AppConfig, AsicEnvelope, FirmwareFamily, MinerStatus, MinerTarget } from "../types.js";
+import type { AppConfig, AsicEnvelope, FirmwareFamily, MinerSettings, MinerStatus, MinerTarget } from "../types.js";
 
 export interface RuntimeDeps {
   config: AppConfig;
@@ -83,6 +83,14 @@ export async function getMinerStatus(deps: RuntimeDeps, miner?: string): Promise
   const info = await client.getInfo();
   const family = await detect(client, info);
   return normalizeStatus(target, info, family);
+}
+
+export async function getMinerSettings(deps: RuntimeDeps, miner?: string): Promise<MinerSettings> {
+  const target = resolveMiner(deps.config, miner);
+  const client = clientFor(deps, target);
+  const info = await client.getInfo();
+  const family = await detect(client, info);
+  return normalizeSettings(target, info, family);
 }
 
 export async function getFleetSummary(deps: RuntimeDeps) {

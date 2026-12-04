@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { efficiencyJth, normalizeMillivolts, normalizeStatus } from "../src/axeos/normalize.js";
+import { efficiencyJth, normalizeMillivolts, normalizeSettings, normalizeStatus } from "../src/axeos/normalize.js";
 import { parseMinerLocator } from "../src/config.js";
 import { AXEOS_INFO, NERD_INFO } from "./helpers.js";
 
@@ -47,5 +47,55 @@ describe("normalizeStatus", () => {
     expect(status.deviceModel).toBe("NerdQAxe+");
     expect(status.coreVoltageActualMv).toBe(1150);
     expect(status.efficiencyJth).toBe(20);
+  });
+});
+
+describe("normalizeSettings", () => {
+  it("keeps official AxeOS configuration fields and drops telemetry", () => {
+    const settings = normalizeSettings(gamma, AXEOS_INFO);
+    expect(settings.online).toBe(true);
+    expect(settings.source).toBe("/api/system/info");
+    expect(settings.family).toBe("axeos");
+    expect(settings.asicModel).toBe("BM1370");
+    expect(settings.frequencyMhz).toBe(525);
+    expect(settings.coreVoltageMv).toBe(1150);
+    expect(settings.coreVoltageActualMv).toBe(1148);
+    expect(settings.nominalVoltageMv).toBe(5000);
+    expect(settings.fanspeedPercent).toBe(72);
+    expect(settings.manualFanSpeedPercent).toBe(70);
+    expect(settings.autofanspeed).toBe(true);
+    expect(settings.temptargetC).toBe(60);
+    expect(settings.overheatMode).toBe(0);
+    expect(settings.overclockEnabled).toBe(true);
+    expect(settings.invertScreen).toBe(false);
+    expect(settings.flipScreen).toBeUndefined();
+    expect(settings.displayTimeoutMinutes).toBe(10);
+    expect(settings.statsFrequencySeconds).toBe(120);
+    expect(settings.stratumUrl).toBe("solo.ckpool.org");
+    expect(settings).not.toHaveProperty("hashrateGhs");
+    expect(settings).not.toHaveProperty("powerW");
+  });
+
+  it("maps NerdQAxe++ flipScreen and volt-scale coreVoltageActual", () => {
+    const settings = normalizeSettings(nerd, NERD_INFO);
+    expect(settings.family).toBe("nerdqaxe");
+    expect(settings.flipScreen).toBe(true);
+    expect(settings.invertScreen).toBe(false);
+    expect(settings.coreVoltageActualMv).toBe(1150);
+    expect(settings.nominalVoltageMv).toBe(12000);
+    expect(settings.autofanspeed).toBe(true);
+    expect(settings.hostname).toBe("nerdqaxe");
+  });
+
+  it("treats a small nominalVoltage as volts", () => {
+    const settings = normalizeSettings(gamma, { nominalVoltage: 5, axeOSVersion: "2.15.0" });
+    expect(settings.nominalVoltageMv).toBe(5000);
+  });
+
+  it("reports a non-object payload as offline", () => {
+    const settings = normalizeSettings(gamma, []);
+    expect(settings.online).toBe(false);
+    expect(settings.error).toMatch(/non-object/);
+    expect(settings.source).toBe("/api/system/info");
   });
 });

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-04
+
+### Added
+
+- Read tool `get_miner_settings`. Given a configured miner or a host/IP, it calls `GET /api/system/info` and returns the live user-adjustable settings: frequency, core voltage (configured target and measured), nominal voltage, fan speed and auto-fan, manual fan speed, temperature target, screen invert and flip, rotation, display timeout, overheat mode, overclock, ASIC model, stats interval, hostname, and stratum endpoints. This complements `get_miner_status` and `get_miner_statistics` by showing the current config before and after a change (Glama completeness). The tool is read-only and does not write settings.
+
 ## [0.1.3] - 2026-12-04
 
 ### Changed

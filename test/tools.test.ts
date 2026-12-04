@@ -3,6 +3,7 @@ import { WRITE_DISABLED_MESSAGE } from "../src/safety.js";
 import {
   getFleetSummary,
   getMinerAsic,
+  getMinerSettings,
   getMinerStatistics,
   getMinerStatus,
   listMiners,
@@ -72,6 +73,67 @@ describe("get_miner_status and fleet summary", () => {
     expect(summary.totalPowerW).toBe(18.4);
     expect(summary.hottestMiner).toBe("gamma");
     expect(summary.statuses[1]?.online).toBe(false);
+  });
+});
+
+describe("get_miner_settings", () => {
+  it("reads live AxeOS settings from GET /api/system/info without writing", async () => {
+    const calls: string[] = [];
+    const fetchImpl = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+      const method = (init?.method ?? "GET").toUpperCase();
+      calls.push(`${method} ${url.pathname}`);
+      if (url.pathname === "/api/v2/identify") return new Response("no", { status: 404 });
+      if (url.pathname === "/api/system/info" && method === "GET") {
+        return new Response(JSON.stringify(AXEOS_INFO), { status: 200 });
+      }
+      return new Response("unmocked", { status: 404 });
+    };
+    const runtime = {
+      config: deps({}).config,
+      fetchImpl: fetchImpl as typeof fetch,
+    };
+
+    const settings = await getMinerSettings(runtime, "192.168.1.50");
+    expect(runtime.config.allowWrite).toBe(false);
+    expect(settings.name).toBe("192.168.1.50");
+    expect(settings.host).toBe("192.168.1.50");
+    expect(settings.online).toBe(true);
+    expect(settings.family).toBe("axeos");
+    expect(settings.source).toBe("/api/system/info");
+    expect(settings.frequencyMhz).toBe(525);
+    expect(settings.coreVoltageMv).toBe(1150);
+    expect(settings.fanspeedPercent).toBe(72);
+    expect(settings.autofanspeed).toBe(true);
+    expect(settings.overheatMode).toBe(0);
+    expect(settings.invertScreen).toBe(false);
+    expect(calls).toEqual(["GET /api/system/info", "GET /api/v2/identify"]);
+  });
+
+  it("reads NerdQAxe++ settings from the same info endpoint", async () => {
+    const settings = await getMinerSettings(
+      deps(
+        { MINERS: "nerdqaxe@192.168.1.51" },
+        [
+          { path: "/api/system/info", body: NERD_INFO },
+          { path: "/api/v2/identify", body: NERD_IDENTIFY },
+        ],
+      ),
+      "nerdqaxe",
+    );
+    expect(settings.family).toBe("nerdqaxe");
+    expect(settings.asicModel).toBe("BM1370");
+    expect(settings.flipScreen).toBe(true);
+    expect(settings.coreVoltageActualMv).toBe(1150);
+    expect(settings.temptargetC).toBe(55);
+  });
+
+  it("surfaces HTTP failures from /api/system/info", async () => {
+    const runtime = deps(
+      { MINERS: "gamma@192.168.1.50" },
+      [{ path: "/api/system/info", status: 500, body: { error: "boom" } }],
+    );
+    await expect(getMinerSettings(runtime, "gamma")).rejects.toThrow(/HTTP 500/);
   });
 });
 
